@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'telegram' => [
-        'bot_token' => '9255662063:AAHQnJJjmgTfih6a6VM6KNQsHSPamN2ygKg',
+        'bot_token' => 'TU_TOKEN_AQUI',
         'poll_timeout' => 25,
     ],
     'db' => [

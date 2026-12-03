@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes y Métricas - Asesoría Bot UP</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <div class="layout-admin">
+        <!-- BARRA LATERAL IZQUIERDA -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-brand">
+                    <span class="logo-up">UP</span>
+                    <span class="titulo-app">Asesoría Bot UP</span>
+                    <span class="subtitulo-app">COORDINACIÓN ACADÉMICA</span>
+                </div>
+
+                <nav class="sidebar-menu">
+                    <a href="admin.html" class="menu-item activo">Reportes y Métricas</a>
+                    <a href="admin_materias.html" class="menu-item">Materias</a>
+                    <a href="admin_asesores.html" class="menu-item">Asesores</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="index.html" class="btn-cerrar-sesion">Cerrar Sesión</a>
+                <p class="sidebar-footer">UPSLP &middot; Administración</p>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="contenido-admin">
+            <header class="encabezado-admin">
+                <span class="etiqueta-superior">ADMINISTRACIÓN &middot; UPSLP</span>
+                <h1>Reportes y Métricas</h1>
+                <p>Resumen del período &middot; 1–27 de noviembre de 2026</p>
+            </header>
+
+            <!-- 4 TARJETAS DE KPI -->
+            <section class="grid-kpis">
+                <article class="card-kpi">
+                    <span class="kpi-label">Total Asesorías</span>
+                    <p class="kpi-valor">120</p>
+                    <span class="kpi-nota">Durante el período</span>
+                </article>
+
+                <article class="card-kpi">
+                    <span class="kpi-label">% Asistencia</span>
+                    <p class="kpi-valor">86%</p>
+                    <span class="kpi-nota">Promedio del período</span>
+                </article>
+
+                <article class="card-kpi">
+                    <span class="kpi-label">Materia más solicitada</span>
+                    <p class="kpi-valor texto-materia">Cálculo diferencial</p>
+                    <span class="kpi-nota">48 asesorías</span>
+                </article>
+
+                <article class="card-kpi">
+                    <span class="kpi-label">Tasa de cancelación</span>
+                    <p class="kpi-valor">8%</p>
+                    <span class="kpi-nota">Sobre sesiones publicadas</span>
+                </article>
+            </section>
+
+            <!-- DEMANDA POR MATERIA -->
+            <section class="tarjeta-blanca">
+                <h2>Demanda por materia</h2>
+                <p class="subtitulo-tarjeta">120 asesorías publicadas &middot; Período completo</p>
+
+                <div class="lista-barras">
+                    <div class="item-barra">
+                        <div class="barra-info">
+                            <span>Cálculo diferencial</span>
+                            <strong>48</strong>
+                        </div>
+                        <div class="barra-fondo">
+                            <div class="barra-relleno naranja" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="item-barra">
+                        <div class="barra-info">
+                            <span>Programación I</span>
+                            <strong>32</strong>
+                        </div>
+                        <div class="barra-fondo">
+                            <div class="barra-relleno azul" style="width: 67%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="item-barra">
+                        <div class="barra-info">
+                            <span>Álgebra lineal</span>
+                            <strong>24</strong>
+                        </div>
+                        <div class="barra-fondo">
+                            <div class="barra-relleno azul" style="width: 50%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="item-barra">
+                        <div class="barra-info">
+                            <span>Física I</span>
+                            <strong>16</strong>
+                        </div>
+                        <div class="barra-fondo">
+                            <div class="barra-relleno azul" style="width: 33%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ÚLTIMAS SESIONES -->
+            <section class="tarjeta-blanca">
+                <h2>Últimas sesiones</h2>
+                <p class="subtitulo-tarjeta" id="texto-conteo">Muestra de 4 sesiones &middot; Los indicadores corresponden al período completo.</p>
+
+                <div class="controles-tabla">
+                    <div class="caja-select">
+                        <label for="filtro-sesion-materia">Materia:</label>
+                        <select id="filtro-sesion-materia">
+                            <option value="Todas">Todas</option>
+                            <option value="Cálculo diferencial">Cálculo diferencial</option>
+                            <option value="Programación I">Programación I</option>
+                            <option value="Álgebra lineal">Álgebra lineal</option>
+                            <option value="Física I">Física I</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="btn-exportar" id="btn-exportar">Exportar Reporte</button>
+                    <span class="aviso-exportar" id="aviso-exportar"></span>
+                </div>
+
+                <div class="tabla-responsive">
+                    <table class="tabla-sesiones">
+                        <thead>
+                            <tr>
+                                <th>Materia</th>
+                                <th>Asesor</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Asistencia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-sesiones">
+                            <tr data-materia="Cálculo diferencial">
+                                <td class="col-materia">Cálculo diferencial</td>
+                                <td>Elena Martínez</td>
+                                <td>26 nov 2026</td>
+                                <td>Completada</td>
+                                <td>92%</td>
+                            </tr>
+                            <tr data-materia="Programación I">
+                                <td class="col-materia">Programación I</td>
+                                <td>Carlos Ruiz</td>
+                                <td>25 nov 2026</td>
+                                <td>Completada</td>
+                                <td>88%</td>
+                            </tr>
+                            <tr data-materia="Álgebra lineal">
+                                <td class="col-materia">Álgebra lineal</td>
+                                <td>Ana Torres</td>
+                                <td>24 nov 2026</td>
+                                <td>Completada</td>
+                                <td>84%</td>
+                            </tr>
+                            <tr data-materia="Física I">
+                                <td class="col-materia">Física I</td>
+                                <td>Ana Torres</td>
+                                <td>23 nov 2026</td>
+                                <td>Cancelada</td>
+                                <td>&mdash;</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="footer-admin">
+                Asesoría Bot UP &middot; Datos de demostración
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Filtrar filas de "Últimas sesiones" por materia
+        const filtroMateria = document.getElementById('filtro-sesion-materia');
+        const filas = document.querySelectorAll('#cuerpo-sesiones tr');
+        const textoConteo = document.getElementById('texto-conteo');
+
+        filtroMateria.addEventListener('change', () => {
+            const seleccionada = filtroMateria.value;
+            let visibles = 0;
+
+            filas.forEach(fila => {
+                if (seleccionada === 'Todas' || fila.dataset.materia === seleccionada) {
+                    fila.style.display = '';
+                    visibles++;
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+
+            textoConteo.textContent = `Muestra de ${visibles} sesiones · Los indicadores corresponden al período completo.`;
+        });
+
+        // Simular exportación de reporte
+        const btnExportar = document.getElementById('btn-exportar');
+        const avisoExportar = document.getElementById('aviso-exportar');
+
+        btnExportar.addEventListener('click', () => {
+            avisoExportar.textContent = '✓ Reporte generado (PDF / CSV de demostración)';
+            setTimeout(() => {
+                avisoExportar.textContent = '';
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

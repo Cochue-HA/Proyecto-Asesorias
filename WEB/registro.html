@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Asesoría Bot UP</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="estilos_registro.css">
+</head>
+<body>
+
+    <div class="contenedor-principal">
+        
+        <!-- PANEL IZQUIERDO -->
+        <aside class="panel-izquierdo">
+            <div>
+                <div class="encabezado-logo">
+                    <span class="logo-up">UP</span>
+                    <div class="texto-logo">
+                        <h2>Asesoría Bot UP</h2>
+                        <p>UNIVERSIDAD POLITÉCNICA DE SAN LUIS POTOSÍ</p>
+                    </div>
+                </div>
+                <hr class="linea-divisoria">
+            </div>
+
+            <div class="contenido-hero">
+                <span class="subtitulo-naranja">CONECTA. APRENDE. AVANZA.</span>
+                <h1>Tu siguiente paso empieza con una buena asesoría.</h1>
+                <p class="descripcion-hero">
+                    Un espacio para resolver dudas, compartir conocimiento y avanzar en tu formación.
+                </p>
+            </div>
+
+            <div>
+                <div class="acento-naranja"></div>
+
+                <div class="lista-beneficios">
+                    <div class="item-beneficio">
+                        <span class="numero-naranja">01</span>
+                        <div>
+                            <h3>Encuentra orientación</h3>
+                            <p>Conecta con tu comunidad académica.</p>
+                        </div>
+                    </div>
+
+                    <div class="item-beneficio">
+                        <span class="numero-naranja">02</span>
+                        <div>
+                            <h3>Organiza tus asesorías</h3>
+                            <p>Todo lo que necesitas, en un solo lugar.</p>
+                        </div>
+                    </div>
+
+                    <div class="item-beneficio">
+                        <span class="numero-naranja">03</span>
+                        <div>
+                            <h3>Sigue avanzando</h3>
+                            <p>Acompañamiento en cada paso.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="linea-divisoria-inferior">
+                <p class="pie-izquierdo">UPSLP <span>/</span> Comunidad que transforma</p>
+            </div>
+        </aside>
+
+        <!-- PANEL DERECHO -->
+        <main class="panel-derecho">
+            <header class="barra-superior">
+                <span>PORTAL DE ASESORÍAS</span>
+                <span>Acceso Institucional UPSLP</span>
+            </header>
+
+            <div class="contenedor-tarjeta">
+                <div class="tarjeta-auth tarjeta-registro">
+                    <h2>Crea tu cuenta</h2>
+                    <p class="instruccion">Forma parte de tu comunidad de asesorías.</p>
+
+                    <div class="selector-rol">
+                        <button type="button" class="btn-rol activo" data-rol="alumno">Alumno</button>
+                        <button type="button" class="btn-rol" data-rol="maestro">Maestro / Asesor</button>
+                        <button type="button" class="btn-rol" data-rol="admin">Administrador</button>
+                    </div>
+
+                    <div class="pestanas-auth">
+                        <a href="index.html" class="pestana">Iniciar Sesión</a>
+                        <a href="registro.html" class="pestana activa">Registrarse</a>
+                    </div>
+
+                    <form class="formulario-registro">
+                        <div class="grupo-input">
+                            <label for="reg-nombre">Nombre completo</label>
+                            <input type="text" id="reg-nombre" placeholder="Escribe tu nombre completo" required>
+                        </div>
+
+                        <div class="grupo-input">
+                            <label for="reg-matricula" id="label-reg-id">Matrícula / ID de empleado</label>
+                            <input type="text" id="reg-matricula" placeholder="Matrícula institucional" required>
+                        </div>
+
+                        <div class="grupo-input">
+                            <label for="reg-correo">Correo institucional (@upslp.edu.mx)</label>
+                            <input type="email" id="reg-correo" placeholder="nombre@upslp.edu.mx" required>
+                        </div>
+
+                        <div class="grupo-input">
+                            <label for="reg-password">Contraseña</label>
+                            <input type="password" id="reg-password" placeholder="Crea una contraseña" required>
+                        </div>
+
+                        <div class="grupo-input">
+                            <label for="reg-confirmar">Confirmar contraseña</label>
+                            <input type="password" id="reg-confirmar" placeholder="Repite tu contraseña" required>
+                        </div>
+
+                        <button type="submit" class="btn-naranja">
+                            Crear Cuenta <span>&rarr;</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <footer class="pie-derecho">
+                Universidad Politécnica de San Luis Potosí &middot; Asesoría Bot UP
+            </footer>
+        </main>
+
+    </div>
+
+    <script>
+        const botonesRol = document.querySelectorAll('.btn-rol');
+        const labelRegId = document.getElementById('label-reg-id');
+        const inputRegId = document.getElementById('reg-matricula');
+
+        botonesRol.forEach(boton => {
+            boton.addEventListener('click', () => {
+                botonesRol.forEach(b => b.classList.remove('activo'));
+                boton.classList.add('activo');
+
+                const rol = boton.getAttribute('data-rol');
+
+                if (rol === 'alumno') {
+                    labelRegId.textContent = 'Matrícula institucional';
+                    inputRegId.placeholder = 'Matrícula institucional';
+                } else if (rol === 'maestro') {
+                    labelRegId.textContent = 'ID de empleado';
+                    inputRegId.placeholder = 'ID de empleado institucional';
+                } else if (rol === 'admin') {
+                    // Como Administrador no tiene registro, redirige al login
+                    window.location.href = 'index.html';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

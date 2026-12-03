@@ -1,0 +1,303 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f4f6f9;
+    color: #04254e;
+}
+
+/* --- NAVBAR SUPERIOR --- */
+.navbar {
+    background-color: #04254e;
+    color: #ffffff;
+    height: 64px;
+    padding: 0 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-izquierda {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.logo-up {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.titulo-app {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.nav-centro {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: 100%;
+}
+
+.nav-link {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    border-bottom: 3px solid transparent;
+    transition: color 0.2s;
+}
+
+.nav-link:hover {
+    color: #ffffff;
+}
+
+.nav-link.activo {
+    color: #ffffff;
+    border-bottom: 3px solid #ea8900;
+}
+
+.btn-salir {
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.btn-salir:hover {
+    color: #ffffff;
+}
+
+/* --- CONTENEDOR PRINCIPAL --- */
+.contenedor-maestro {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 32px 24px 40px 24px;
+}
+
+.encabezado-seccion {
+    margin-bottom: 24px;
+}
+
+.etiqueta-espacio {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.6px;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.encabezado-seccion h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #04254e;
+    margin-bottom: 6px;
+}
+
+.encabezado-seccion p {
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* --- TARJETAS BLANCAS --- */
+.tarjeta-blanca {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.tarjeta-blanca h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #04254e;
+    margin-bottom: 20px;
+}
+
+/* --- FORMULARIO PUBLICAR HORARIO --- */
+.fila-4-col {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.fila-modalidad {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.grupo-campo label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #04254e;
+    margin-bottom: 7px;
+}
+
+.grupo-campo input,
+.grupo-campo select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #1e293b;
+    background-color: #ffffff;
+    outline: none;
+}
+
+.grupo-campo input:focus,
+.grupo-campo select:focus {
+    border-color: #04254e;
+}
+
+.selector-modalidad {
+    display: flex;
+    background-color: #f1f5f9;
+    padding: 3px;
+    border-radius: 8px;
+}
+
+.btn-mod {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-mod.activo {
+    background-color: #ffffff;
+    color: #04254e;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.texto-modalidad-actual {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.btn-publicar {
+    background-color: #ea8900;
+    color: #04254e;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 42px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-publicar:hover {
+    background-color: #d67d00;
+}
+
+.nota-ejemplo {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 14px;
+}
+
+/* --- TABLA HORARIOS PUBLICADOS --- */
+.tabla-responsive {
+    overflow-x: auto;
+}
+
+.tabla-horarios {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tabla-horarios thead {
+    background-color: #f8fafc;
+}
+
+.tabla-horarios th {
+    padding: 12px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.tabla-horarios td {
+    padding: 18px 14px;
+    font-size: 13px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.tabla-horarios tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.col-materia {
+    font-weight: 700;
+    color: #04254e !important;
+}
+
+.btn-cancelar-horario {
+    background-color: #ffffff;
+    color: #04254e;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-cancelar-horario:hover {
+    background-color: #fef2f2;
+    border-color: #ef4444;
+    color: #dc2626;
+}
+
+.footer-maestro {
+    font-size: 11.5px;
+    color: #94a3b8;
+    margin-top: 10px;
+}
+
+/* Responsivo */
+@media (max-width: 900px) {
+    .fila-4-col {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .fila-modalidad {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .fila-4-col {
+        grid-template-columns: 1fr;
+    }
+    .navbar {
+        padding: 0 20px;
+    }
+}

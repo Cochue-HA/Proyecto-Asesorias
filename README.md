@@ -1,3 +1,4 @@
+
 # Asesoría Bot UP
 
 Plataforma web (PHP 8 + MySQL) y bot de Telegram para la gestión de asesorías académicas (UPSLP).
@@ -16,3 +17,7 @@ Plataforma web (PHP 8 + MySQL) y bot de Telegram para la gestión de asesorías 
 4. Para encender el bot en consola:
    ```bash
    php bot/poll.php
+=======
+# Proyecto-Asesorias
+develop disign for a school task
+

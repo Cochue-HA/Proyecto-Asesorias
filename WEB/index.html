@@ -89,25 +89,24 @@
 
                         <div class="grupo-campo">
                             <label for="identificador" id="label-id">Matrícula institucional</label>
-                            <input 
-                                type="text" 
-                                id="identificador" 
-                                name="identificador" 
-                                placeholder="Matrícula institucional" 
+                            <input
+                                type="text"
+                                id="identificador"
+                                name="identificador"
+                                placeholder="Matrícula institucional"
                                 required
                             >
                         </div>
 
                         <div class="grupo-campo">
-                    <label for="password">Contraseña</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Ingresa tu contraseña"
-                        required
-                    >
-                </div>
+                            <label for="password">Contraseña</label>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Ingresa tu contraseña"
+                                required
+                            >
                         </div>
 
                         <button type="submit" class="btn-iniciar">
@@ -125,7 +124,7 @@
         </main>
     </div>
 
-   <script>
+    <script>
         const botonesRol = document.querySelectorAll('.btn-rol');
         const labelId = document.getElementById('label-id');
         const inputId = document.getElementById('identificador');
@@ -155,8 +154,10 @@
         const params = new URLSearchParams(window.location.search);
         if (params.get('error') === 'credenciales') {
             alert('Usuario, rol o contraseña incorrectos. Verifica tus datos.');
+            window.history.replaceState({}, '', 'index.html');
         } else if (params.get('error') === 'campos_vacios') {
             alert('Por favor completa todos los campos.');
+            window.history.replaceState({}, '', 'index.html');
         }
     </script>
 </body>

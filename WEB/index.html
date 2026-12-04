@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesoría Bot UP - Acceso Institucional</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="estilos_login.css">
+</head>
+<body>
+
+    <div class="layout-login">
+        <!-- COLUMNA IZQUIERDA AZUL MARINO -->
+        <aside class="columna-izquierda">
+            <div class="brand-header">
+                <span class="logo-up">UP</span>
+                <div class="brand-textos">
+                    <span class="brand-titulo">Asesoría Bot UP</span>
+                    <span class="brand-subtitulo">UNIVERSIDAD POLITÉCNICA DE SAN LUIS POTOSÍ</span>
+                </div>
+            </div>
+
+            <div class="hero-contenido">
+                <span class="etiqueta-naranja">CONECTA. APRENDE. AVANZA.</span>
+                <h1>Tu siguiente paso empieza con una buena asesoría.</h1>
+                <p class="hero-descripcion">
+                    Un espacio para resolver dudas, compartir conocimiento y avanzar en tu formación.
+                </p>
+
+                <div class="linea-naranja"></div>
+
+                <ul class="lista-pasos">
+                    <li>
+                        <span class="paso-num">01</span>
+                        <div>
+                            <strong>Encuentra orientación</strong>
+                            <p>Conecta con tu comunidad académica.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="paso-num">02</span>
+                        <div>
+                            <strong>Organiza tus asesorías</strong>
+                            <p>Todo lo que necesitas, en un solo lugar.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="paso-num">03</span>
+                        <div>
+                            <strong>Sigue avanzando</strong>
+                            <p>Acompañamiento en cada paso.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="columna-footer">
+                UPSLP &nbsp;/&nbsp; Comunidad que transforma
+            </div>
+        </aside>
+
+        <!-- COLUMNA DERECHA BLANCA / GRIS CLARO -->
+        <main class="columna-derecha">
+            <header class="barra-superior">
+                <span>PORTAL DE ASESORÍAS</span>
+                <span>Acceso institucional UPSLP</span>
+            </header>
+
+            <div class="centro-tarjeta">
+                <section class="tarjeta-login">
+                    <h2>Bienvenido de nuevo</h2>
+                    <p class="subtitulo-tarjeta">Ingresa para continuar con tu aprendizaje.</p>
+
+                    <!-- SELECTOR DE ROL -->
+                    <div class="selector-rol" role="tablist">
+                        <button type="button" class="btn-rol activo" data-rol="alumno">Alumno</button>
+                        <button type="button" class="btn-rol" data-rol="maestro">Maestro / Asesor</button>
+                        <button type="button" class="btn-rol" data-rol="admin">Administrador</button>
+                    </div>
+
+                    <!-- PESTAÑA ÚNICA: INICIAR SESIÓN (SIN REGISTRARSE) -->
+                    <div class="barra-pestana">
+                        <span class="pestana-activa">Iniciar Sesión</span>
+                    </div>
+
+                    <!-- FORMULARIO -->
+                    <form class="formulario-login" action="login.php" method="POST">
+                        <input type="hidden" name="rol" id="input-rol" value="alumno">
+
+                        <div class="grupo-campo">
+                            <label for="identificador" id="label-id">Matrícula institucional</label>
+                            <input
+                                type="text"
+                                id="identificador"
+                                name="identificador"
+                                placeholder="Matrícula institucional"
+                                required
+                            >
+                        </div>
+
+                        <div class="grupo-campo">
+                            <label for="password">Contraseña</label>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Ingresa tu contraseña"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="btn-iniciar">
+                            Iniciar Sesión &nbsp;&rarr;
+                        </button>
+                    </form>
+
+                    <p class="nota-tarjeta">Acceso exclusivo para la comunidad UPSLP.</p>
+                </section>
+            </div>
+
+            <footer class="footer-derecho">
+                Universidad Politécnica de San Luis Potosí &middot; Asesoría Bot UP
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const botonesRol = document.querySelectorAll('.btn-rol');
+        const labelId = document.getElementById('label-id');
+        const inputId = document.getElementById('identificador');
+        const inputRol = document.getElementById('input-rol');
+
+        botonesRol.forEach(boton => {
+            boton.addEventListener('click', () => {
+                botonesRol.forEach(b => b.classList.remove('activo'));
+                boton.classList.add('activo');
+
+                const rol = boton.getAttribute('data-rol');
+                if (inputRol) inputRol.value = rol;
+
+                if (rol === 'alumno') {
+                    if (labelId) labelId.textContent = 'Matrícula institucional';
+                    if (inputId) inputId.placeholder = 'Matrícula institucional';
+                } else if (rol === 'maestro') {
+                    if (labelId) labelId.textContent = 'ID de empleado o correo';
+                    if (inputId) inputId.placeholder = 'Correo institucional';
+                } else if (rol === 'admin') {
+                    if (labelId) labelId.textContent = 'Usuario administrativo';
+                    if (inputId) inputId.placeholder = 'Correo de coordinación';
+                }
+            });
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('error') === 'credenciales') {
+            alert('Usuario, rol o contraseña incorrectos. Verifica tus datos.');
+            window.history.replaceState({}, '', 'index.html');
+        } else if (params.get('error') === 'campos_vacios') {
+            alert('Por favor completa todos los campos.');
+            window.history.replaceState({}, '', 'index.html');
+        }
+    </script>
+</body>
+</html>

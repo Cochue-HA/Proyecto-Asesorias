@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Asesorías - Asesoría Bot UP</title>
+    <link rel="stylesheet" href="alumno.css">
+</head>
+<body>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <nav class="navbar">
+        <div class="nav-izquierda">
+            <span class="logo-up">UP</span>
+           <div class="nav-centro">
+            <a href="alumno.html" class="nav-link activo">Buscar Asesorías</a>
+            <a href="citas_alumnos.html" class="nav-link">
+                Mis Citas <span class="badge-citas" id="contador-citas">2/3 activas</span>
+            </a>
+        </div>
+        </div>
+
+        <div class="nav-derecha">
+            <a href="index.html" class="btn-salir">Cerrar Sesión <span>&rarr;</span></a>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenedor-alumno">
+        <header class="encabezado-seccion">
+            <span class="etiqueta-espacio">ESPACIO ALUMNO</span>
+            <h1>Encuentra tu próxima asesoría</h1>
+            <p>Resuelve tus dudas con el acompañamiento de tu comunidad.</p>
+        </header>
+
+        <!-- CAJA DE FILTROS -->
+        <section class="panel-filtros">
+            <div class="grupo-filtro">
+                <label for="filtro-materia">Materia</label>
+                <select id="filtro-materia">
+                    <option value="todas">Todas</option>
+                    <option value="Cálculo diferencial">Cálculo diferencial</option>
+                    <option value="Programación I">Programación I</option>
+                    <option value="Álgebra lineal">Álgebra lineal</option>
+                </select>
+            </div>
+
+            <div class="grupo-filtro">
+                <label for="filtro-asesor">Asesor</label>
+                <select id="filtro-asesor">
+                    <option value="todos">Todos</option>
+                    <option value="Dra. Elena Martínez">Dra. Elena Martínez</option>
+                    <option value="Mtro. Carlos Ruiz">Mtro. Carlos Ruiz</option>
+                    <option value="Mtra. Ana Torres">Mtra. Ana Torres</option>
+                </select>
+            </div>
+
+            <div class="grupo-filtro">
+                <label for="filtro-modalidad">Modalidad</label>
+                <select id="filtro-modalidad">
+                    <option value="todas">Todas</option>
+                    <option value="Presencial">Presencial</option>
+                    <option value="En línea">En línea</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- BARRA DE CONTEO Y LIMPIAR FILTROS -->
+        <div class="barra-resultados">
+            <p><strong id="total-resultados">6</strong> asesorías disponibles</p>
+            <button type="button" class="btn-limpiar" id="btn-limpiar">Limpiar filtros</button>
+        </div>
+
+        <!-- CUADRÍCULA DE 6 TARJETAS -->
+        <section class="grid-asesorias" id="grid-asesorias">
+
+            <!-- Tarjeta 1 -->
+            <article class="card-asesoria" data-materia="Cálculo diferencial" data-asesor="Dra. Elena Martínez" data-modalidad="Presencial">
+                <div class="card-top">
+                    <span class="tag tag-presencial">Presencial</span>
+                    <span class="cupos">2 cupos disponibles</span>
+                </div>
+                <h3>Cálculo diferencial</h3>
+                <p class="docente">Dra. Elena Martínez</p>
+                <p class="horario">Mar, 1 dic 2026 &nbsp;&middot;&nbsp; 10:00 – 11:00</p>
+                <p class="lugar">Edificio B · Aula 204</p>
+                <button type="button" class="btn-reservar">Reservar</button>
+            </article>
+
+            <!-- Tarjeta 2 -->
+            <article class="card-asesoria" data-materia="Programación I" data-asesor="Mtro. Carlos Ruiz" data-modalidad="En línea">
+                <div class="card-top">
+                    <span class="tag tag-linea">En línea</span>
+                    <span class="cupos">2 cupos disponibles</span>
+                </div>
+                <h3>Programación I</h3>
+                <p class="docente">Mtro. Carlos Ruiz</p>
+                <p class="horario">Mar, 1 dic 2026 &nbsp;&middot;&nbsp; 12:00 – 13:00</p>
+                <p class="lugar">Microsoft Teams</p>
+                <button type="button" class="btn-reservar">Reservar</button>
+            </article>
+
+            <!-- Tarjeta 3 -->
+            <article class="card-asesoria" data-materia="Álgebra lineal" data-asesor="Mtra. Ana Torres" data-modalidad="Presencial">
+                <div class="card-top">
+                    <span class="tag tag-presencial">Presencial</span>
+                    <span class="cupos">2 cupos disponibles</span>
+                </div>
+                <h3>Álgebra lineal</h3>
+                <p class="docente">Mtra. Ana Torres</p>
+                <p class="horario">Mié, 2 dic 2026 &nbsp;&middot;&nbsp; 09:00 – 10:00</p>
+                <p class="lugar">Edificio B · Aula 102</p>
+                <button type="button" class="btn-reservar">Reservar</button>
+            </article>
+
+            <!-- Tarjeta 4 -->
+            <article class="card-asesoria" data-materia="Cálculo diferencial" data-asesor="Dra. Elena Martínez" data-modalidad="En línea">
+                <div class="card-top">
+                    <span class="tag tag-linea">En línea</span>
+                    <span class="cupos">2 cupos disponibles</span>
+                </div>
+                <h3>Cálculo diferencial</h3>
+                <p class="docente">Dra. Elena Martínez</p>
+                <p class="horario">Mié, 2 dic 2026 &nbsp;&middot;&nbsp; 11:00 – 12:00</p>
+                <p class="lugar">Microsoft Teams</p>
+                <button type="button" class="btn-reservar">Reservar</button>
+            </article>
+
+            <!-- Tarjeta 5 -->
+            <article class="card-asesoria" data-materia="Programación I" data-asesor="Mtro. Carlos Ruiz" data-modalidad="Presencial">
+                <div class="card-top">
+                    <span class="tag tag-presencial">Presencial</span>
+                    <span class="cupos">2 cupos disponibles</span>
+                </div>
+                <h3>Programación I</h3>
+                <p class="docente">Mtro. Carlos Ruiz</p>
+                <p class="horario">Jue, 3 dic 2026 &nbsp;&middot;&nbsp; 10:00 – 11:00</p>
+                <p class="lugar">Laboratorio 3</p>
+                <button type="button" class="btn-reservar">Reservar</button>
+            </article>
+
+            <!-- Tarjeta 6 -->
+            <article class="card-asesoria" data-materia="Álgebra lineal" data-asesor="Mtra. Ana Torres" data-modalidad="En línea">
+                <div class="card-top">
+                    <span class="tag tag-linea">En línea</span>
+                    <span class="cupos">2 cupos disponibles</span>
+                </div>
+                <h3>Álgebra lineal</h3>
+                <p class="docente">Mtra. Ana Torres</p>
+                <p class="horario">Jue, 3 dic 2026 &nbsp;&middot;&nbsp; 13:00 – 14:00</p>
+                <p class="lugar">Microsoft Teams</p>
+                <button type="button" class="btn-reservar">Reservar</button>
+            </article>
+
+        </section>
+
+        <footer class="footer-alumno">
+            Asesoría Bot UP &middot; UPSLP &middot; Horarios de San Luis Potosí
+        </footer>
+    </main>
+
+    <script>
+        const filtroMateria = document.getElementById('filtro-materia');
+        const filtroAsesor = document.getElementById('filtro-asesor');
+        const filtroModalidad = document.getElementById('filtro-modalidad');
+        const btnLimpiar = document.getElementById('btn-limpiar');
+        const tarjetas = document.querySelectorAll('.card-asesoria');
+        const totalResultados = document.getElementById('total-resultados');
+
+        function filtrarAsesorias() {
+            const mat = filtroMateria.value;
+            const ase = filtroAsesor.value;
+            const mod = filtroModalidad.value;
+            let visibles = 0;
+
+            tarjetas.forEach(card => {
+                const coincideMat = (mat === 'todas' || card.dataset.materia === mat);
+                const coincideAse = (ase === 'todos' || card.dataset.asesor === ase);
+                const coincideMod = (mod === 'todas' || card.dataset.modalidad === mod);
+
+                if (coincideMat && coincideAse && coincideMod) {
+                    card.style.display = 'flex';
+                    visibles++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            totalResultados.textContent = visibles;
+        }
+
+        filtroMateria.addEventListener('change', filtrarAsesorias);
+        filtroAsesor.addEventListener('change', filtrarAsesorias);
+        filtroModalidad.addEventListener('change', filtrarAsesorias);
+
+        btnLimpiar.addEventListener('click', () => {
+            filtroMateria.value = 'todas';
+            filtroAsesor.value = 'todos';
+            filtroModalidad.value = 'todas';
+            filtrarAsesorias();
+        });
+    </script>
+</body>
+</html>

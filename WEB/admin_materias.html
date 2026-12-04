@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materias - Asesoría Bot UP</title>
+    <link rel="stylesheet" href="admin_materias.css">
+</head>
+<body>
+
+    <div class="layout-admin">
+        <!-- BARRA LATERAL IZQUIERDA -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-brand">
+                    <span class="logo-up">UP</span>
+                    <span class="titulo-app">Asesoría Bot UP</span>
+                    <span class="subtitulo-app">COORDINACIÓN ACADÉMICA</span>
+                </div>
+
+                <nav class="sidebar-menu">
+                    <a href="admin.html" class="menu-item">Reportes y Métricas</a>
+                    <a href="admin_materias.html" class="menu-item activo">Materias</a>
+                    <a href="admin_asesores.html" class="menu-item">Asesores</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="index.html" class="btn-cerrar-sesion">Cerrar Sesión</a>
+                <p class="sidebar-footer">UPSLP &middot; Administración</p>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="contenido-admin">
+            <header class="encabezado-admin">
+                <span class="etiqueta-superior">ADMINISTRACIÓN &middot; UPSLP</span>
+                <h1>Materias</h1>
+                <p>Organiza las materias y sus asesores asignados.</p>
+            </header>
+
+            <button type="button" class="btn-nueva-materia" id="btn-nueva-materia">+ Nueva Materia</button>
+
+            <!-- PANEL DESPLEGABLE PARA CREAR / EDITAR MATERIA -->
+            <section class="panel-formulario oculto" id="panel-formulario">
+                <h3 id="titulo-form">Nueva Materia</h3>
+                <form id="form-materia" class="grid-form">
+                    <div class="grupo-campo">
+                        <label for="codigo-materia">Código</label>
+                        <input type="text" id="codigo-materia" name="codigo" placeholder="Ej. FIS101" required>
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="nombre-materia">Nombre de la materia</label>
+                        <input type="text" id="nombre-materia" name="nombre" placeholder="Ej. Física I" required>
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="asesores-materia">Asesores asignados</label>
+                        <input type="text" id="asesores-materia" name="asesores" placeholder="Ej. Dr. Roberto Salas" required>
+                    </div>
+                    <div class="acciones-form">
+                        <button type="submit" class="btn-guardar-materia">Guardar</button>
+                        <button type="button" class="btn-cancelar-form" id="btn-cancelar-form">Cancelar</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TABLA DE MATERIAS REGISTRADAS -->
+            <section class="tarjeta-blanca">
+                <h2>Materias registradas</h2>
+
+                <div class="tabla-responsive">
+                    <table class="tabla-materias">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Asesores asignados</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-materias">
+                            <tr>
+                                <td class="col-codigo">MAT101</td>
+                                <td class="col-nombre">Cálculo diferencial</td>
+                                <td>Elena Martínez, Ana Torres</td>
+                                <td>
+                                    <div class="grupo-acciones">
+                                        <button type="button" class="btn-accion btn-editar">Editar</button>
+                                        <button type="button" class="btn-accion btn-eliminar">Eliminar</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="col-codigo">MAT102</td>
+                                <td class="col-nombre">Álgebra lineal</td>
+                                <td>Ana Torres</td>
+                                <td>
+                                    <div class="grupo-acciones">
+                                        <button type="button" class="btn-accion btn-editar">Editar</button>
+                                        <button type="button" class="btn-accion btn-eliminar">Eliminar</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="col-codigo">PRO101</td>
+                                <td class="col-nombre">Programación I</td>
+                                <td>Carlos Ruiz</td>
+                                <td>
+                                    <div class="grupo-acciones">
+                                        <button type="button" class="btn-accion btn-editar">Editar</button>
+                                        <button type="button" class="btn-accion btn-eliminar">Eliminar</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <p class="nota-prototipo">Prototipo &middot; Crear, editar y eliminar modifica datos de ejemplo.</p>
+        </main>
+    </div>
+
+    <script>
+        const btnNueva = document.getElementById('btn-nueva-materia');
+        const panelForm = document.getElementById('panel-formulario');
+        const btnCancelar = document.getElementById('btn-cancelar-form');
+        const formMateria = document.getElementById('form-materia');
+        const tituloForm = document.getElementById('titulo-form');
+        const cuerpoMaterias = document.getElementById('cuerpo-materias');
+
+        const inputCodigo = document.getElementById('codigo-materia');
+        const inputNombre = document.getElementById('nombre-materia');
+        const inputAsesores = document.getElementById('asesores-materia');
+
+        let filaEnEdicion = null;
+
+        // Abrir formulario vacío para nueva materia
+        btnNueva.addEventListener('click', () => {
+            filaEnEdicion = null;
+            tituloForm.textContent = 'Nueva Materia';
+            formMateria.reset();
+            panelForm.classList.remove('oculto');
+        });
+
+        // Cerrar formulario
+        btnCancelar.addEventListener('click', () => {
+            panelForm.classList.add('oculto');
+            filaEnEdicion = null;
+        });
+
+        // Guardar nueva materia o actualizar fila editada
+        formMateria.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const codigo = inputCodigo.value.trim();
+            const nombre = inputNombre.value.trim();
+            const asesores = inputAsesores.value.trim();
+
+            if (filaEnEdicion) {
+                filaEnEdicion.children[0].textContent = codigo;
+                filaEnEdicion.children[1].textContent = nombre;
+                filaEnEdicion.children[2].textContent = asesores;
+            } else {
+                const nuevaFila = document.createElement('tr');
+                nuevaFila.innerHTML = `
+                    <td class="col-codigo">${codigo}</td>
+                    <td class="col-nombre">${nombre}</td>
+                    <td>${asesores}</td>
+                    <td>
+                        <div class="grupo-acciones">
+                            <button type="button" class="btn-accion btn-editar">Editar</button>
+                            <button type="button" class="btn-accion btn-eliminar">Eliminar</button>
+                        </div>
+                    </td>
+                `;
+                cuerpoMaterias.appendChild(nuevaFila);
+            }
+
+            panelForm.classList.add('oculto');
+            formMateria.reset();
+            filaEnEdicion = null;
+        });
+
+        // Editar o eliminar filas de la tabla
+        cuerpoMaterias.addEventListener('click', (e) => {
+            const fila = e.target.closest('tr');
+            if (!fila) return;
+
+            if (e.target.classList.contains('btn-eliminar')) {
+                fila.remove();
+            } else if (e.target.classList.contains('btn-editar')) {
+                filaEnEdicion = fila;
+                tituloForm.textContent = 'Editar Materia';
+                inputCodigo.value = fila.children[0].textContent;
+                inputNombre.value = fila.children[1].textContent;
+                inputAsesores.value = fila.children[2].textContent;
+                panelForm.classList.remove('oculto');
+            }
+        });
+    </script>
+</body>
+</html>

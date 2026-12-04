@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Citas - Asesoría Bot UP</title>
+    <link rel="stylesheet" href="citas_alumnos.css">
+</head>
+<body>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <nav class="navbar">
+        <div class="nav-izquierda">
+            <span class="logo-up">UP</span>
+            <span class="titulo-app">Asesoría Bot UP</span>
+        </div>
+
+        <div class="nav-centro">
+            <a href="alumno.html" class="nav-link">Buscar Asesorías</a>
+            <a href="citas_alumnos.html" class="nav-link activo">
+                Mis Citas <span class="badge-citas" id="badge-citas">2/3 activas</span>
+            </a>
+        </div>
+
+        <div class="nav-derecha">
+            <a href="index.html" class="btn-salir">Cerrar Sesión <span>&rarr;</span></a>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenedor-alumno">
+        <header class="encabezado-seccion">
+            <span class="etiqueta-espacio">ESPACIO ALUMNO</span>
+            <h1>Mis Citas</h1>
+            <p>Organiza tus sesiones y sigue avanzando.</p>
+        </header>
+
+        <!-- TARJETA DE LÍMITE DE CITAS -->
+        <section class="banner-limite">
+            <p class="limite-titulo"><strong id="numero-activas">2</strong> de 3 citas activas permitidas</p>
+            <p class="limite-subtitulo">Puedes reservar hasta 3 asesorías a la vez.</p>
+        </section>
+
+        <!-- SECCIÓN: PRÓXIMAS CITAS -->
+        <h2 class="titulo-bloque">Próximas Citas</h2>
+        <section class="grid-citas" id="lista-proximas">
+
+            <!-- Cita 1 -->
+            <article class="card-cita">
+                <span class="tag tag-presencial">Presencial</span>
+                <h3>Física I</h3>
+                <p class="docente">Dr. Roberto Salas</p>
+                <p class="horario">Lun, 30 nov 2026 &nbsp;&middot;&nbsp; 16:00 – 17:00</p>
+                <p class="lugar">Edificio A · Aula 203</p>
+                <button type="button" class="btn-cancelar">Cancelar cita</button>
+            </article>
+
+            <!-- Cita 2 -->
+            <article class="card-cita">
+                <span class="tag tag-linea">En línea</span>
+                <h3>Estadística</h3>
+                <p class="docente">Mtra. Sofía Luna</p>
+                <p class="horario">Mar, 1 dic 2026 &nbsp;&middot;&nbsp; 08:00 – 09:00</p>
+                <p class="lugar">Microsoft Teams</p>
+                <button type="button" class="btn-cancelar">Cancelar cita</button>
+            </article>
+
+        </section>
+
+        <!-- SECCIÓN: HISTORIAL -->
+        <h2 class="titulo-bloque">Historial</h2>
+        <section class="grid-citas">
+
+            <!-- Historial 1 -->
+            <article class="card-cita">
+                <span class="tag tag-completada">Completada</span>
+                <h3>Programación I</h3>
+                <p class="docente">Mtro. Carlos Ruiz</p>
+                <p class="horario sin-lugar">Mar, 24 nov 2026 &nbsp;&middot;&nbsp; 12:00 – 13:00</p>
+            </article>
+
+            <!-- Historial 2 -->
+            <article class="card-cita">
+                <span class="tag tag-completada">Completada</span>
+                <h3>Álgebra lineal</h3>
+                <p class="docente">Mtra. Ana Torres</p>
+                <p class="horario sin-lugar">Vie, 20 nov 2026 &nbsp;&middot;&nbsp; 09:00 – 10:00</p>
+            </article>
+
+        </section>
+
+        <!-- AVISO INFERIOR -->
+        <div class="aviso-cancelacion">
+            Solo puedes cancelar hasta 1 hora antes de la sesión
+        </div>
+
+        <footer class="footer-alumno">
+            Asesoría Bot UP &middot; UPSLP &middot; Horarios de San Luis Potosí
+        </footer>
+    </main>
+
+    <script>
+        const botonesCancelar = document.querySelectorAll('.btn-cancelar');
+        const numeroActivas = document.getElementById('numero-activas');
+        const badgeCitas = document.getElementById('badge-citas');
+
+        botonesCancelar.forEach(boton => {
+            boton.addEventListener('click', () => {
+                const tarjeta = boton.closest('.card-cita');
+                tarjeta.remove();
+
+                const restantes = document.querySelectorAll('#lista-proximas .card-cita').length;
+                numeroActivas.textContent = restantes;
+                badgeCitas.textContent = `${restantes}/3 activas`;
+            });
+        });
+    </script>
+</body>
+</html>

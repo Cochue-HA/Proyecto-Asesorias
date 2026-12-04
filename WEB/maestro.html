@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Horarios - Asesoría Bot UP</title>
+    <link rel="stylesheet" href="maestro.css">
+</head>
+<body>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <nav class="navbar">
+        <div class="nav-izquierda">
+            <span class="logo-up">UP</span>
+            <span class="titulo-app">Asesoría Bot UP</span>
+        </div>
+
+        <div class="nav-centro">
+            <a href="maestro.html" class="nav-link activo">Mis Horarios</a>
+            <a href="agenda_maestro.html" class="nav-link">Agenda y Asistencia</a>
+        </div>
+
+        <div class="nav-derecha">
+            <a href="index.html" class="btn-salir">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenedor-maestro">
+        <header class="encabezado-seccion">
+            <span class="etiqueta-espacio">ESPACIO MAESTRO / ASESOR</span>
+            <h1>Gestión de Horarios</h1>
+            <p>Comparte tu tiempo. Abre nuevas oportunidades de aprendizaje.</p>
+        </header>
+
+        <!-- TARJETA 1: PUBLICAR NUEVO HORARIO -->
+        <section class="tarjeta-blanca">
+            <h2>Publicar Nuevo Horario</h2>
+
+            <form id="form-horario">
+                <!-- Fila 1: 4 columnas -->
+                <div class="fila-4-col">
+                    <div class="grupo-campo">
+                        <label for="materia">Materia</label>
+                        <select id="materia" name="materia">
+                            <option value="Cálculo diferencial">Cálculo diferencial</option>
+                            <option value="Álgebra lineal">Álgebra lineal</option>
+                            <option value="Programación I">Programación I</option>
+                            <option value="Física I">Física I</option>
+                            <option value="Estadística">Estadística</option>
+                        </select>
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="fecha">Fecha</label>
+                        <input type="text" id="fecha" name="fecha" value="Vie, 4 dic 2026" required>
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="hora-inicio">Hora de inicio</label>
+                        <input type="text" id="hora-inicio" name="hora_inicio" value="10:00" required>
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="hora-fin">Hora de fin</label>
+                        <input type="text" id="hora-fin" name="hora_fin" value="11:00" required>
+                    </div>
+                </div>
+
+                <!-- Fila 2: Modalidad + Ubicación + Cupo -->
+                <div class="fila-modalidad">
+                    <div class="grupo-campo">
+                        <label>Modalidad</label>
+                        <div class="selector-modalidad">
+                            <button type="button" class="btn-mod activo" data-mod="Presencial">Presencial</button>
+                            <button type="button" class="btn-mod" data-mod="Virtual">Virtual</button>
+                        </div>
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="ubicacion">Ubicación / URL</label>
+                        <input type="text" id="ubicacion" name="ubicacion" value="Edificio B · Aula 204" required>
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label for="cupo">Cupo</label>
+                        <input type="number" id="cupo" name="cupo" value="3" min="1" max="20" required>
+                    </div>
+                </div>
+
+                <p class="texto-modalidad-actual" id="texto-modalidad">Presencial</p>
+
+                <button type="submit" class="btn-publicar">Publicar Horario</button>
+
+                <p class="nota-ejemplo">Datos de ejemplo · Toca los campos para alternar valores.</p>
+            </form>
+        </section>
+
+        <!-- TARJETA 2: HORARIOS PUBLICADOS -->
+        <section class="tarjeta-blanca">
+            <h2>Horarios publicados</h2>
+
+            <div class="tabla-responsive">
+                <table class="tabla-horarios">
+                    <thead>
+                        <tr>
+                            <th>Materia</th>
+                            <th>Fecha</th>
+                            <th>Horario</th>
+                            <th>Modalidad</th>
+                            <th>Inscritos</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-cuerpo">
+                        <tr>
+                            <td class="col-materia">Cálculo diferencial</td>
+                            <td>Mar, 1 dic 2026</td>
+                            <td>10:00 – 11:00</td>
+                            <td>Presencial</td>
+                            <td>2/3</td>
+                            <td>Disponible</td>
+                            <td><button type="button" class="btn-cancelar-horario">Cancelar horario</button></td>
+                        </tr>
+                        <tr>
+                            <td class="col-materia">Álgebra lineal</td>
+                            <td>Mar, 1 dic 2026</td>
+                            <td>12:00 – 13:00</td>
+                            <td>Virtual</td>
+                            <td>3/3</td>
+                            <td>Lleno</td>
+                            <td><button type="button" class="btn-cancelar-horario">Cancelar horario</button></td>
+                        </tr>
+                        <tr>
+                            <td class="col-materia">Programación I</td>
+                            <td>Mié, 2 dic 2026</td>
+                            <td>09:00 – 10:00</td>
+                            <td>Presencial</td>
+                            <td>0/5</td>
+                            <td>Disponible</td>
+                            <td><button type="button" class="btn-cancelar-horario">Cancelar horario</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="footer-maestro">
+            Asesoría Bot UP &middot; UPSLP &middot; Datos de demostración
+        </footer>
+    </main>
+
+    <script>
+        // Cambiar modalidad entre Presencial y Virtual
+        const botonesMod = document.querySelectorAll('.btn-mod');
+        const textoModalidad = document.getElementById('texto-modalidad');
+        const inputUbicacion = document.getElementById('ubicacion');
+        let modalidadSeleccionada = 'Presencial';
+
+        botonesMod.forEach(boton => {
+            boton.addEventListener('click', () => {
+                botonesMod.forEach(b => b.classList.remove('activo'));
+                boton.classList.add('activo');
+
+                modalidadSeleccionada = boton.getAttribute('data-mod');
+                textoModalidad.textContent = modalidadSeleccionada;
+
+                if (modalidadSeleccionada === 'Virtual') {
+                    inputUbicacion.value = 'Microsoft Teams';
+                } else {
+                    inputUbicacion.value = 'Edificio B · Aula 204';
+                }
+            });
+        });
+
+        // Publicar nuevo horario en la tabla
+        const formHorario = document.getElementById('form-horario');
+        const tablaCuerpo = document.getElementById('tabla-cuerpo');
+
+        formHorario.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const materia = document.getElementById('materia').value;
+            const fecha = document.getElementById('fecha').value;
+            const inicio = document.getElementById('hora-inicio').value;
+            const fin = document.getElementById('hora-fin').value;
+            const cupo = document.getElementById('cupo').value;
+
+            const nuevaFila = document.createElement('tr');
+            nuevaFila.innerHTML = `
+                <td class="col-materia">${materia}</td>
+                <td>${fecha}</td>
+                <td>${inicio} – ${fin}</td>
+                <td>${modalidadSeleccionada}</td>
+                <td>0/${cupo}</td>
+                <td>Disponible</td>
+                <td><button type="button" class="btn-cancelar-horario">Cancelar horario</button></td>
+            `;
+
+            tablaCuerpo.appendChild(nuevaFila);
+        });
+
+        // Cancelar horario (funciona tanto en filas iniciales como nuevas)
+        tablaCuerpo.addEventListener('click', (e) => {
+            if (e.target.classList.contains('btn-cancelar-horario')) {
+                e.target.closest('tr').remove();
+            }
+        });
+    </script>
+</body>
+</html>

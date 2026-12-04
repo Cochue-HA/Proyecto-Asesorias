@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesores - Asesoría Bot UP</title>
+    <link rel="stylesheet" href="admin_asesores.css">
+</head>
+<body>
+
+    <div class="layout-admin">
+        <!-- BARRA LATERAL IZQUIERDA -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-brand">
+                    <span class="logo-up">UP</span>
+                    <span class="titulo-app">Asesoría Bot UP</span>
+                    <span class="subtitulo-app">COORDINACIÓN ACADÉMICA</span>
+                </div>
+
+                <nav class="sidebar-menu">
+                    <a href="admin.html" class="menu-item">Reportes y Métricas</a>
+                    <a href="admin_materias.html" class="menu-item">Materias</a>
+                    <a href="admin_asesores.html" class="menu-item activo">Asesores</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="index.html" class="btn-cerrar-sesion">Cerrar Sesión</a>
+                <p class="sidebar-footer">UPSLP &middot; Administración</p>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="contenido-admin">
+            <header class="encabezado-admin">
+                <span class="etiqueta-superior">ADMINISTRACIÓN &middot; UPSLP</span>
+                <h1>Asesores</h1>
+                <p>Gestiona el equipo que acompaña a tu comunidad.</p>
+            </header>
+
+            <button type="button" class="btn-nuevo-asesor" id="btn-nuevo-asesor">+ Nuevo Asesor</button>
+
+            <!-- PANEL DESPLEGABLE PARA CREAR / EDITAR ASESOR -->
+            <section class="panel-formulario oculto" id="panel-formulario">
+                <h3 id="titulo-form">Nuevo Asesor</h3>
+                <form id="form-asesor" class="grid-form">
+                    <div class="grupo-campo">
+                        <label for="id-asesor">ID</label>
+                        <input type="text" id="id-asesor" name="id_empleado" placeholder="Ej. EMP-1104" required>
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="nombre-asesor">Nombre completo</label>
+                        <input type="text" id="nombre-asesor" name="nombre" placeholder="Ej. Dr. Roberto Salas" required>
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="correo-asesor">Correo institucional</label>
+                        <input type="email" id="correo-asesor" name="correo" placeholder="roberto.salas@upslp.edu.mx" required>
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="materias-asesor">Materias asignadas</label>
+                        <input type="text" id="materias-asesor" name="materias" placeholder="Ej. Física I" required>
+                    </div>
+                    <div class="acciones-form">
+                        <button type="submit" class="btn-guardar-asesor">Guardar</button>
+                        <button type="button" class="btn-cancelar-form" id="btn-cancelar-form">Cancelar</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- TABLA DE ASESORES REGISTRADOS -->
+            <section class="tarjeta-blanca">
+                <h2>Asesores registrados</h2>
+
+                <div class="tabla-responsive">
+                    <table class="tabla-asesores">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Correo institucional</th>
+                                <th>Materias asignadas</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-asesores">
+                            <tr>
+                                <td class="col-id">EMP-1042</td>
+                                <td class="col-nombre">Dra. Elena Martínez</td>
+                                <td>elena.martinez@upslp.edu.mx</td>
+                                <td>Cálculo diferencial</td>
+                                <td>
+                                    <div class="grupo-acciones">
+                                        <button type="button" class="btn-accion btn-editar">Editar</button>
+                                        <button type="button" class="btn-accion btn-eliminar">Eliminar</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="col-id">EMP-1078</td>
+                                <td class="col-nombre">Mtra. Ana Torres</td>
+                                <td>ana.torres@upslp.edu.mx</td>
+                                <td>Álgebra lineal, Cálculo diferencial</td>
+                                <td>
+                                    <div class="grupo-acciones">
+                                        <button type="button" class="btn-accion btn-editar">Editar</button>
+                                        <button type="button" class="btn-accion btn-eliminar">Eliminar</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="col-id">EMP-1093</td>
+                                <td class="col-nombre">Mtro. Carlos Ruiz</td>
+                                <td>carlos.ruiz@upslp.edu.mx</td>
+                                <td>Programación I</td>
+                                <td>
+                                    <div class="grupo-acciones">
+                                        <button type="button" class="btn-accion btn-editar">Editar</button>
+                                        <button type="button" class="btn-accion btn-eliminar">Eliminar</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <p class="nota-prototipo">Prototipo &middot; Crear, editar y eliminar modifica datos de ejemplo.</p>
+        </main>
+    </div>
+
+    <script>
+        const btnNuevo = document.getElementById('btn-nuevo-asesor');
+        const panelForm = document.getElementById('panel-formulario');
+        const btnCancelar = document.getElementById('btn-cancelar-form');
+        const formAsesor = document.getElementById('form-asesor');
+        const tituloForm = document.getElementById('titulo-form');
+        const cuerpoAsesores = document.getElementById('cuerpo-asesores');
+
+        const inputId = document.getElementById('id-asesor');
+        const inputNombre = document.getElementById('nombre-asesor');
+        const inputCorreo = document.getElementById('correo-asesor');
+        const inputMaterias = document.getElementById('materias-asesor');
+
+        let filaEnEdicion = null;
+
+        // Abrir formulario vacío para nuevo asesor
+        btnNuevo.addEventListener('click', () => {
+            filaEnEdicion = null;
+            tituloForm.textContent = 'Nuevo Asesor';
+            formAsesor.reset();
+            panelForm.classList.remove('oculto');
+        });
+
+        // Cerrar formulario
+        btnCancelar.addEventListener('click', () => {
+            panelForm.classList.add('oculto');
+            filaEnEdicion = null;
+        });
+
+        // Guardar nuevo asesor o actualizar fila editada
+        formAsesor.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const id = inputId.value.trim();
+            const nombre = inputNombre.value.trim();
+            const correo = inputCorreo.value.trim();
+            const materias = inputMaterias.value.trim();
+
+            if (filaEnEdicion) {
+                filaEnEdicion.children[0].textContent = id;
+                filaEnEdicion.children[1].textContent = nombre;
+                filaEnEdicion.children[2].textContent = correo;
+                filaEnEdicion.children[3].textContent = materias;
+            } else {
+                const nuevaFila = document.createElement('tr');
+                nuevaFila.innerHTML = `
+                    <td class="col-id">${id}</td>
+                    <td class="col-nombre">${nombre}</td>
+                    <td>${correo}</td>
+                    <td>${materias}</td>
+                    <td>
+                        <div class="grupo-acciones">
+                            <button type="button" class="btn-accion btn-editar">Editar</button>
+                            <button type="button" class="btn-accion btn-eliminar">Eliminar</button>
+                        </div>
+                    </td>
+                `;
+                cuerpoAsesores.appendChild(nuevaFila);
+            }
+
+            panelForm.classList.add('oculto');
+            formAsesor.reset();
+            filaEnEdicion = null;
+        });
+
+        // Editar o eliminar filas de la tabla
+        cuerpoAsesores.addEventListener('click', (e) => {
+            const fila = e.target.closest('tr');
+            if (!fila) return;
+
+            if (e.target.classList.contains('btn-eliminar')) {
+                fila.remove();
+            } else if (e.target.classList.contains('btn-editar')) {
+                filaEnEdicion = fila;
+                tituloForm.textContent = 'Editar Asesor';
+                inputId.value = fila.children[0].textContent;
+                inputNombre.value = fila.children[1].textContent;
+                inputCorreo.value = fila.children[2].textContent;
+                inputMaterias.value = fila.children[3].textContent;
+                panelForm.classList.remove('oculto');
+            }
+        });
+    </script>
+</body>
+</html>

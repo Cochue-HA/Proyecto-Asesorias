@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda y Pase de Lista - Asesoría Bot UP</title>
+    <link rel="stylesheet" href="agenda_maestro.css">
+</head>
+<body>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <nav class="navbar">
+        <div class="nav-izquierda">
+            <span class="logo-up">UP</span>
+            <span class="titulo-app">Asesoría Bot UP</span>
+        </div>
+
+        <div class="nav-centro">
+            <a href="maestro.html" class="nav-link">Mis Horarios</a>
+            <a href="agenda_maestro.html" class="nav-link activo">Agenda y Asistencia</a>
+        </div>
+
+        <div class="nav-derecha">
+            <a href="index.html" class="btn-salir">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenedor-agenda">
+        <header class="encabezado-seccion">
+            <span class="etiqueta-espacio">ESPACIO MAESTRO / ASESOR</span>
+            <h1>Agenda y Pase de Lista</h1>
+            <p>Acompaña a tus alumnos y registra su avance.</p>
+        </header>
+
+        <!-- SELECTOR DE SESIONES DEL DÍA -->
+        <section class="bloque-fecha">
+            <h2>Martes, 1 de diciembre de 2026</h2>
+
+            <div class="grid-sesiones">
+                <button type="button" class="card-sesion activa" data-sesion="calculo">
+                    <strong>10:00 – 11:00</strong> &nbsp;&middot;&nbsp; Cálculo diferencial
+                </button>
+                <button type="button" class="card-sesion" data-sesion="algebra">
+                    <strong>12:00 – 13:00</strong> &nbsp;&middot;&nbsp; Álgebra lineal
+                </button>
+            </div>
+        </section>
+
+        <!-- SESIÓN 1: CÁLCULO DIFERENCIAL (VISIBLE POR DEFECTO) -->
+        <section class="panel-pase-lista" id="sesion-calculo">
+            <h2 class="titulo-sesion">Cálculo diferencial &middot; 2 alumnos</h2>
+
+            <div class="grid-alumnos">
+                <!-- Alumno 1 -->
+                <article class="card-alumno">
+                    <h3>María Fernanda López</h3>
+                    <p class="matricula">Matrícula &middot; 230184</p>
+                    <p class="tema">Tema solicitado: Límites y continuidad</p>
+
+                    <div class="botones-asistencia">
+                        <button type="button" class="btn-asistencia" data-estado="Asistió">Asistió</button>
+                        <button type="button" class="btn-asistencia" data-estado="No asistió">No asistió</button>
+                    </div>
+
+                    <p class="estado-texto">Pendiente</p>
+
+                    <label class="label-obs">Observaciones</label>
+                    <textarea class="input-obs" placeholder="Agregar observaciones (opcional)"></textarea>
+                </article>
+
+                <!-- Alumno 2 -->
+                <article class="card-alumno">
+                    <h3>Diego Hernández</h3>
+                    <p class="matricula">Matrícula &middot; 230219</p>
+                    <p class="tema">Tema solicitado: Regla de la cadena</p>
+
+                    <div class="botones-asistencia">
+                        <button type="button" class="btn-asistencia" data-estado="Asistió">Asistió</button>
+                        <button type="button" class="btn-asistencia" data-estado="No asistió">No asistió</button>
+                    </div>
+
+                    <p class="estado-texto">Pendiente</p>
+
+                    <label class="label-obs">Observaciones</label>
+                    <textarea class="input-obs" placeholder="Agregar observaciones (opcional)"></textarea>
+                </article>
+            </div>
+        </section>
+
+        <!-- SESIÓN 2: ÁLGEBRA LINEAL (OCULTA HASTA DAR CLIC EN SU PESTAÑA) -->
+        <section class="panel-pase-lista oculto" id="sesion-algebra">
+            <h2 class="titulo-sesion">Álgebra lineal &middot; 2 alumnos</h2>
+
+            <div class="grid-alumnos">
+                <!-- Alumno 1 -->
+                <article class="card-alumno">
+                    <h3>Sofía Ramírez</h3>
+                    <p class="matricula">Matrícula &middot; 188412</p>
+                    <p class="tema">Tema solicitado: Matrices y determinantes</p>
+
+                    <div class="botones-asistencia">
+                        <button type="button" class="btn-asistencia" data-estado="Asistió">Asistió</button>
+                        <button type="button" class="btn-asistencia" data-estado="No asistió">No asistió</button>
+                    </div>
+
+                    <p class="estado-texto">Pendiente</p>
+
+                    <label class="label-obs">Observaciones</label>
+                    <textarea class="input-obs" placeholder="Agregar observaciones (opcional)"></textarea>
+                </article>
+
+                <!-- Alumno 2 -->
+                <article class="card-alumno">
+                    <h3>Carlos Mendoza</h3>
+                    <p class="matricula">Matrícula &middot; 188509</p>
+                    <p class="tema">Tema solicitado: Sistemas de ecuaciones</p>
+
+                    <div class="botones-asistencia">
+                        <button type="button" class="btn-asistencia" data-estado="Asistió">Asistió</button>
+                        <button type="button" class="btn-asistencia" data-estado="No asistió">No asistió</button>
+                    </div>
+
+                    <p class="estado-texto">Pendiente</p>
+
+                    <label class="label-obs">Observaciones</label>
+                    <textarea class="input-obs" placeholder="Agregar observaciones (opcional)"></textarea>
+                </article>
+            </div>
+        </section>
+
+        <!-- BOTÓN GUARDAR Y NOTAS INFERIORES -->
+        <div class="acciones-guardar">
+            <button type="button" class="btn-guardar" id="btn-guardar">Guardar Asistencia</button>
+            <span class="mensaje-guardado" id="mensaje-guardado"></span>
+        </div>
+
+        <p class="nota-prototipo">Prototipo · Toca Observaciones para añadir un ejemplo.</p>
+
+        <footer class="footer-agenda">
+            Asesoría Bot UP &middot; UPSLP &middot; Datos de demostración
+        </footer>
+    </main>
+
+    <script>
+        // 1. Cambiar entre sesiones del día (Cálculo diferencial / Álgebra lineal)
+        const botonesSesion = document.querySelectorAll('.card-sesion');
+        const panelesSesion = document.querySelectorAll('.panel-pase-lista');
+
+        botonesSesion.forEach(boton => {
+            boton.addEventListener('click', () => {
+                botonesSesion.forEach(b => b.classList.remove('activa'));
+                boton.classList.add('activa');
+
+                const sesionObjetivo = boton.getAttribute('data-sesion');
+                panelesSesion.forEach(panel => {
+                    if (panel.id === `sesion-${sesionObjetivo}`) {
+                        panel.classList.remove('oculto');
+                    } else {
+                        panel.classList.add('oculto');
+                    }
+                });
+            });
+        });
+
+        // 2. Marcar "Asistió" o "No asistió" en cada tarjeta de alumno
+        const botonesAsistencia = document.querySelectorAll('.btn-asistencia');
+
+        botonesAsistencia.forEach(boton => {
+            boton.addEventListener('click', () => {
+                const tarjeta = boton.closest('.card-alumno');
+                const grupoBotones = tarjeta.querySelectorAll('.btn-asistencia');
+                const textoEstado = tarjeta.querySelector('.estado-texto');
+                const estado = boton.getAttribute('data-estado');
+
+                grupoBotones.forEach(b => b.classList.remove('seleccionado-si', 'seleccionado-no'));
+
+                if (estado === 'Asistió') {
+                    boton.classList.add('seleccionado-si');
+                    textoEstado.textContent = 'Asistió';
+                    textoEstado.style.color = '#15803d';
+                } else {
+                    boton.classList.add('seleccionado-no');
+                    textoEstado.textContent = 'No asistió';
+                    textoEstado.style.color = '#dc2626';
+                }
+            });
+        });
+
+        // 3. Simular guardado de asistencia
+        const btnGuardar = document.getElementById('btn-guardar');
+        const mensajeGuardado = document.getElementById('mensaje-guardado');
+
+        btnGuardar.addEventListener('click', () => {
+            mensajeGuardado.textContent = '✓ Asistencia guardada correctamente';
+            setTimeout(() => {
+                mensajeGuardado.textContent = '';
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

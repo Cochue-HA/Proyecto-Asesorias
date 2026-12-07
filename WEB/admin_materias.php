@@ -99,6 +99,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $st_notif->close();
                 }
 
+                $st_cod = $conn->prepare("DELETE FROM codigos_vinculacion WHERE id_usuario = ?");
+                if ($st_cod) {
+                    $st_cod->bind_param("i", $id_alumno_del);
+                    $st_cod->execute();
+                    $st_cod->close();
+                }
+
                 $st_del = $conn->prepare("DELETE FROM usuarios WHERE id_usuario = ? AND rol = 'alumno'");
                 if ($st_del) {
                     $st_del->bind_param("i", $id_alumno_del);
@@ -172,6 +179,84 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // 3b. Eliminar asesor / maestro desde `usuarios`
+    if ($accion === 'eliminar_asesor') {
+        $seccion_activa = 'asesores';
+        $id_asesor_del = (int)($_POST['id_usuario'] ?? 0);
+
+        if ($id_asesor_del <= 0) {
+            $mensaje_alerta = "Asesor no válido para eliminar.";
+            $tipo_alerta = "error";
+        } else {
+            $conn->begin_transaction();
+            try {
+                $st_citas_h = $conn->prepare(
+                    "DELETE c FROM citas c
+                     INNER JOIN horarios h ON c.id_horario = h.id_horario
+                     WHERE h.id_asesor = ?"
+                );
+                if ($st_citas_h) {
+                    $st_citas_h->bind_param("i", $id_asesor_del);
+                    $st_citas_h->execute();
+                    $st_citas_h->close();
+                }
+
+                $st_hor = $conn->prepare("DELETE FROM horarios WHERE id_asesor = ?");
+                if ($st_hor) {
+                    $st_hor->bind_param("i", $id_asesor_del);
+                    $st_hor->execute();
+                    $st_hor->close();
+                }
+
+                $st_mat_as = $conn->prepare("DELETE FROM asesor_materia WHERE id_asesor = ?");
+                if ($st_mat_as) {
+                    $st_mat_as->bind_param("i", $id_asesor_del);
+                    $st_mat_as->execute();
+                    $st_mat_as->close();
+                }
+
+                $st_notif = $conn->prepare("DELETE FROM notificaciones WHERE id_usuario = ?");
+                if ($st_notif) {
+                    $st_notif->bind_param("i", $id_asesor_del);
+                    $st_notif->execute();
+                    $st_notif->close();
+                }
+
+                $st_cod = $conn->prepare("DELETE FROM codigos_vinculacion WHERE id_usuario = ?");
+                if ($st_cod) {
+                    $st_cod->bind_param("i", $id_asesor_del);
+                    $st_cod->execute();
+                    $st_cod->close();
+                }
+
+                $st_del = $conn->prepare("DELETE FROM usuarios WHERE id_usuario = ? AND rol = 'asesor'");
+                if ($st_del) {
+                    $st_del->bind_param("i", $id_asesor_del);
+                    $st_del->execute();
+
+                    if ($st_del->affected_rows > 0) {
+                        $conn->commit();
+                        $mensaje_alerta = "Asesor eliminado correctamente.";
+                        $tipo_alerta = "exito";
+                    } else {
+                        $conn->rollback();
+                        $mensaje_alerta = "No se encontró el asesor o ya fue eliminado.";
+                        $tipo_alerta = "error";
+                    }
+                    $st_del->close();
+                } else {
+                    $conn->rollback();
+                    $mensaje_alerta = "No se pudo preparar la eliminación del asesor.";
+                    $tipo_alerta = "error";
+                }
+            } catch (Throwable $e) {
+                $conn->rollback();
+                $mensaje_alerta = "Error al eliminar asesor: " . $e->getMessage();
+                $tipo_alerta = "error";
+            }
+        }
+    }
+
     // 4. Asignar asesor a materia en `asesor_materia`
     if ($accion === 'asignar_asesor_materia') {
         $seccion_activa = 'asesores';
@@ -207,17 +292,138 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mensaje_alerta = "Completa la clave y el nombre de la materia.";
             $tipo_alerta = "error";
         } else {
-            $st_m = $conn->prepare("INSERT INTO materias (clave, nombre, activa) VALUES (?, ?, 1)");
-            if ($st_m) {
-                $st_m->bind_param("ss", $clave, $nombre_materia);
-                if ($st_m->execute()) {
-                    $mensaje_alerta = "Materia '{$nombre_materia}' ({$clave}) registrada correctamente.";
-                    $tipo_alerta = "exito";
-                } else {
-                    $mensaje_alerta = "Error al registrar materia: " . $st_m->error;
+            $st_dup_c = $conn->prepare("SELECT 1 FROM materias WHERE clave = ? LIMIT 1");
+            $duplicada_c = false;
+            if ($st_dup_c) {
+                $st_dup_c->bind_param("s", $clave);
+                $st_dup_c->execute();
+                $duplicada_c = (bool)$st_dup_c->get_result()->fetch_row();
+                $st_dup_c->close();
+            }
+
+            if ($duplicada_c) {
+                $mensaje_alerta = "Ya existe una materia registrada con la clave {$clave}.";
+                $tipo_alerta = "error";
+            } else {
+                try {
+                    $st_m = $conn->prepare("INSERT INTO materias (clave, nombre, activa) VALUES (?, ?, 1)");
+                    if ($st_m) {
+                        $st_m->bind_param("ss", $clave, $nombre_materia);
+                        $st_m->execute();
+                        $st_m->close();
+                        $mensaje_alerta = "Materia '{$nombre_materia}' ({$clave}) registrada correctamente.";
+                        $tipo_alerta = "exito";
+                    }
+                } catch (Throwable $e) {
+                    $mensaje_alerta = "Error al registrar materia: " . $e->getMessage();
                     $tipo_alerta = "error";
                 }
-                $st_m->close();
+            }
+        }
+    }
+
+    // 5b. Editar materia en `materias`
+    if ($accion === 'editar_materia') {
+        $seccion_activa = 'materias';
+        $id_materia_ed = (int)($_POST['id_materia'] ?? 0);
+        $clave_ed = strtoupper(trim((string)($_POST['clave'] ?? '')));
+        $nombre_materia_ed = trim((string)($_POST['nombre_materia'] ?? ''));
+        $activa_ed = isset($_POST['activa']) && (int)$_POST['activa'] === 1 ? 1 : 0;
+
+        if ($id_materia_ed <= 0 || $clave_ed === '' || $nombre_materia_ed === '') {
+            $mensaje_alerta = "Completa todos los datos para actualizar la materia.";
+            $tipo_alerta = "error";
+        } else {
+            $st_dup_m = $conn->prepare("SELECT 1 FROM materias WHERE clave = ? AND id_materia != ? LIMIT 1");
+            $dup_m = false;
+            if ($st_dup_m) {
+                $st_dup_m->bind_param("si", $clave_ed, $id_materia_ed);
+                $st_dup_m->execute();
+                $dup_m = (bool)$st_dup_m->get_result()->fetch_row();
+                $st_dup_m->close();
+            }
+
+            if ($dup_m) {
+                $mensaje_alerta = "Ya existe otra materia con la clave {$clave_ed}.";
+                $tipo_alerta = "error";
+            } else {
+                try {
+                    $st_upd_m = $conn->prepare("UPDATE materias SET clave = ?, nombre = ?, activa = ? WHERE id_materia = ?");
+                    if ($st_upd_m) {
+                        $st_upd_m->bind_param("ssii", $clave_ed, $nombre_materia_ed, $activa_ed, $id_materia_ed);
+                        $st_upd_m->execute();
+                        $st_upd_m->close();
+                        $mensaje_alerta = "Materia actualizada correctamente: {$nombre_materia_ed} ({$clave_ed}).";
+                        $tipo_alerta = "exito";
+                    }
+                } catch (Throwable $e) {
+                    $mensaje_alerta = "Error al actualizar materia: " . $e->getMessage();
+                    $tipo_alerta = "error";
+                }
+            }
+        }
+    }
+
+    // 5c. Eliminar materia desde `materias`
+    if ($accion === 'eliminar_materia') {
+        $seccion_activa = 'materias';
+        $id_materia_del = (int)($_POST['id_materia'] ?? 0);
+
+        if ($id_materia_del <= 0) {
+            $mensaje_alerta = "Materia no válida para eliminar.";
+            $tipo_alerta = "error";
+        } else {
+            $conn->begin_transaction();
+            try {
+                $st_citas_m = $conn->prepare(
+                    "DELETE c FROM citas c
+                     INNER JOIN horarios h ON c.id_horario = h.id_horario
+                     WHERE h.id_materia = ?"
+                );
+                if ($st_citas_m) {
+                    $st_citas_m->bind_param("i", $id_materia_del);
+                    $st_citas_m->execute();
+                    $st_citas_m->close();
+                }
+
+                $st_hor_m = $conn->prepare("DELETE FROM horarios WHERE id_materia = ?");
+                if ($st_hor_m) {
+                    $st_hor_m->bind_param("i", $id_materia_del);
+                    $st_hor_m->execute();
+                    $st_hor_m->close();
+                }
+
+                $st_as_m = $conn->prepare("DELETE FROM asesor_materia WHERE id_materia = ?");
+                if ($st_as_m) {
+                    $st_as_m->bind_param("i", $id_materia_del);
+                    $st_as_m->execute();
+                    $st_as_m->close();
+                }
+
+                $st_del_m = $conn->prepare("DELETE FROM materias WHERE id_materia = ?");
+                if ($st_del_m) {
+                    $st_del_m->bind_param("i", $id_materia_del);
+                    $st_del_m->execute();
+
+                    if ($st_del_m->affected_rows > 0) {
+                        $conn->commit();
+                        $mensaje_alerta = "Materia eliminada correctamente.";
+                        $tipo_alerta = "exito";
+                    } else {
+                        $conn->rollback();
+                        $mensaje_alerta = "No se encontró la materia o ya fue eliminada.";
+                        $tipo_alerta = "error";
+                    }
+                    $st_del_m->close();
+                } else {
+                    $conn->rollback();
+                    $mensaje_alerta = "No se pudo preparar la eliminación de la materia.";
+                    $tipo_alerta = "error";
+                }
+            } catch (Throwable $e) {
+                $conn->rollback();
+                $mensaje_alerta = "Error al eliminar materia: " . $e->getMessage();
+                $tipo_alerta = "error";
             }
         }
     }
@@ -228,6 +434,18 @@ $materias = [];
 if ($res_m = $conn->query("SELECT id_materia, clave, nombre, activa FROM materias ORDER BY nombre ASC")) {
     while ($row = $res_m->fetch_assoc()) $materias[] = $row;
     $res_m->free();
+}
+
+// Detectar materia en edición si se envió ?editar_materia=ID
+$materia_editar = null;
+if ($seccion_activa === 'materias' && isset($_GET['editar_materia'])) {
+    $id_ed_buscar = (int)$_GET['editar_materia'];
+    foreach ($materias as $m_item) {
+        if ((int)$m_item['id_materia'] === $id_ed_buscar) {
+            $materia_editar = $m_item;
+            break;
+        }
+    }
 }
 
 // Consultar asesores desde `usuarios`
@@ -271,6 +489,144 @@ if ($rk = $conn->query("SELECT COUNT(*) AS total FROM citas WHERE estado = 'canc
 
 $porc_asistencia = $total_citas > 0 ? round(($citas_atendidas / $total_citas) * 100) : 0;
 $tasa_cancelacion = $total_citas > 0 ? round(($citas_canceladas / $total_citas) * 100) : 0;
+
+// Reporte por rango de fechas (W7): por materia y por asesor
+$fecha_inicio_rep = $_GET['fecha_inicio'] ?? date('Y-m-01');
+$fecha_fin_rep = $_GET['fecha_fin'] ?? date('Y-m-d');
+
+$reporte_materias = [];
+if ($st_rm = $conn->prepare("
+    SELECT m.clave, m.nombre AS materia,
+           COUNT(c.id_cita) AS total_asesorias
+    FROM materias m
+    LEFT JOIN horarios h ON h.id_materia = m.id_materia AND h.fecha BETWEEN ? AND ?
+    LEFT JOIN citas c ON c.id_horario = h.id_horario AND c.estado != 'cancelada'
+    GROUP BY m.id_materia, m.clave, m.nombre
+    ORDER BY total_asesorias DESC, m.nombre ASC
+")) {
+    $st_rm->bind_param("ss", $fecha_inicio_rep, $fecha_fin_rep);
+    $st_rm->execute();
+    $res_rm = $st_rm->get_result();
+    while ($r = $res_rm->fetch_assoc()) $reporte_materias[] = $r;
+    $st_rm->close();
+}
+
+$reporte_asesores = [];
+if ($st_ra = $conn->prepare("
+    SELECT CONCAT(u.nombre, ' ', u.apellidos) AS asesor,
+           COUNT(c.id_cita) AS total_asesorias
+    FROM usuarios u
+    LEFT JOIN horarios h ON h.id_asesor = u.id_usuario AND h.fecha BETWEEN ? AND ?
+    LEFT JOIN citas c ON c.id_horario = h.id_horario AND c.estado != 'cancelada'
+    WHERE u.rol = 'asesor'
+    GROUP BY u.id_usuario, u.nombre, u.apellidos
+    ORDER BY total_asesorias DESC, asesor ASC
+")) {
+    $st_ra->bind_param("ss", $fecha_inicio_rep, $fecha_fin_rep);
+    $st_ra->execute();
+    $res_ra = $st_ra->get_result();
+    while ($r = $res_ra->fetch_assoc()) $reporte_asesores[] = $r;
+    $st_ra->close();
+}
+
+// RF-25: Vista imprimible / guardar como PDF
+if (isset($_GET['exportar']) && $_GET['exportar'] === 'pdf') {
+    session_write_close();
+    ?>
+    <!DOCTYPE html>
+    <html lang="es" translate="no">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="google" content="notranslate">
+        <title>Reporte de Asesorías - Asesoría Bot UP</title>
+        <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+            body { color: #0f172a; padding: 28px 34px; font-size: 12px; background: #ffffff; }
+            .top-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+            .btn-pdf { background: #04254e; color: #ffffff; border: none; border-radius: 6px; padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+            .btn-volver { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 14px; font-size: 12px; font-weight: 600; text-decoration: none; }
+            h1 { font-size: 20px; color: #04254e; margin-bottom: 4px; }
+            .sub { color: #64748b; font-size: 11px; margin-bottom: 18px; }
+            .resumen-pdf { display: flex; gap: 14px; margin-bottom: 20px; }
+            .box-pdf { flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; }
+            .box-pdf span { display: block; font-size: 10px; color: #64748b; }
+            .box-pdf strong { font-size: 16px; color: #04254e; }
+            h2 { font-size: 14px; color: #04254e; margin: 16px 0 8px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+            th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
+            th { background: #f8fafc; color: #334155; }
+            @media print {
+                .top-bar { display: none; }
+                body { padding: 0; }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="top-bar">
+            <button type="button" class="btn-pdf" onclick="window.print()">Guardar / Imprimir PDF</button>
+            <a href="admin_materias.php?tab=reportes&fecha_inicio=<?php echo urlencode($fecha_inicio_rep); ?>&fecha_fin=<?php echo urlencode($fecha_fin_rep); ?>" class="btn-volver">Volver al panel</a>
+        </div>
+
+        <h1>Reporte de Asesorías · Asesoría Bot UP</h1>
+        <div class="sub">UPSLP · Periodo: <?php echo htmlspecialchars($fecha_inicio_rep); ?> al <?php echo htmlspecialchars($fecha_fin_rep); ?> · Generado por <?php echo $nombre_admin; ?></div>
+
+        <div class="resumen-pdf">
+            <div class="box-pdf"><span>Horarios Activos</span><strong><?php echo $total_horarios; ?></strong></div>
+            <div class="box-pdf"><span>% Asistencia</span><strong><?php echo $porc_asistencia; ?>%</strong></div>
+            <div class="box-pdf"><span>Alumnos Activos</span><strong><?php echo count($alumnos); ?></strong></div>
+            <div class="box-pdf"><span>Tasa de Cancelación</span><strong><?php echo $tasa_cancelacion; ?>%</strong></div>
+        </div>
+
+        <h2>Asesorías por Materia</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Clave</th>
+                    <th>Materia</th>
+                    <th>Total de asesorías</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (count($reporte_materias) === 0): ?>
+                    <tr><td colspan="3">Sin registros en el periodo seleccionado.</td></tr>
+                <?php else: ?>
+                    <?php foreach ($reporte_materias as $rm): ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($rm['clave']); ?></td>
+                            <td><?php echo htmlspecialchars($rm['materia']); ?></td>
+                            <td><?php echo (int)$rm['total_asesorias']; ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+
+        <h2>Asesorías por Asesor</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Asesor</th>
+                    <th>Total de asesorías</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (count($reporte_asesores) === 0): ?>
+                    <tr><td colspan="2">Sin registros en el periodo seleccionado.</td></tr>
+                <?php else: ?>
+                    <?php foreach ($reporte_asesores as $ra): ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($ra['asesor']); ?></td>
+                            <td><?php echo (int)$ra['total_asesorias']; ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </body>
+    </html>
+    <?php
+    exit;
+}
 
 session_write_close();
 ?>
@@ -351,8 +707,41 @@ session_write_close();
             font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
         }
         .btn-naranja:hover { background: #d47b00; }
+
+        .btn-secundario {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 7px 14px;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 8px;
+        }
+        .btn-secundario:hover { background: #e2e8f0; }
+
+        .btn-editar-fila {
+            display: inline-block;
+            background: #ffffff;
+            color: #04254e;
+            border: 1px solid #93c5fd;
+            border-radius: 6px;
+            padding: 5px 11px;
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+            margin-right: 6px;
+        }
+        .btn-editar-fila:hover {
+            background: #eff6ff;
+            border-color: #2563eb;
+        }
 
         .btn-eliminar-fila {
             background: #ffffff;
@@ -451,6 +840,65 @@ session_write_close();
                     <div class="kpi-value"><?php echo $tasa_cancelacion; ?>%</div>
                     <div class="kpi-note"><?php echo $citas_canceladas; ?> citas canceladas</div>
                 </div>
+            </div>
+
+            <div class="card-box">
+                <div class="section-title">Reporte por Rango de Fechas</div>
+                <div class="section-sub">Asesorías registradas por materia y por asesor en el periodo seleccionado.</div>
+
+                <form method="GET" action="admin_materias.php" class="form-grid" style="margin-bottom: 18px;">
+                    <input type="hidden" name="tab" value="reportes">
+                    <div class="form-field">
+                        <label for="fecha_inicio">Fecha inicio</label>
+                        <input type="date" name="fecha_inicio" id="fecha_inicio" value="<?php echo htmlspecialchars($fecha_inicio_rep); ?>">
+                    </div>
+                    <div class="form-field">
+                        <label for="fecha_fin">Fecha fin</label>
+                        <input type="date" name="fecha_fin" id="fecha_fin" value="<?php echo htmlspecialchars($fecha_fin_rep); ?>">
+                    </div>
+                    <div style="grid-column: 1 / -1; display: flex; gap: 10px; align-items: center;">
+                        <button type="submit" class="btn-naranja">Filtrar Reporte</button>
+                        <a href="admin_materias.php?tab=reportes&fecha_inicio=<?php echo urlencode($fecha_inicio_rep); ?>&fecha_fin=<?php echo urlencode($fecha_fin_rep); ?>&exportar=pdf" target="_blank" class="btn-secundario" style="margin-left: 0;">Exportar PDF</a>
+                    </div>
+                </form>
+
+                <div class="section-title" style="margin-top: 10px;">Asesorías por Materia</div>
+                <table class="clean-table" style="margin-bottom: 18px;">
+                    <thead>
+                        <tr>
+                            <th>Clave</th>
+                            <th>Materia</th>
+                            <th>Total de asesorías</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($reporte_materias as $rm): ?>
+                            <tr>
+                                <td><?php echo htmlspecialchars($rm['clave']); ?></td>
+                                <td><strong><?php echo htmlspecialchars($rm['materia']); ?></strong></td>
+                                <td><?php echo (int)$rm['total_asesorias']; ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+
+                <div class="section-title">Asesorías por Asesor</div>
+                <table class="clean-table">
+                    <thead>
+                        <tr>
+                            <th>Asesor</th>
+                            <th>Total de asesorías</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($reporte_asesores as $ra): ?>
+                            <tr>
+                                <td><strong><?php echo htmlspecialchars($ra['asesor']); ?></strong></td>
+                                <td><?php echo (int)$ra['total_asesorias']; ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
 
             <div class="card-box" style="margin-bottom:0;">
@@ -617,21 +1065,65 @@ session_write_close();
                             <th>ID</th>
                             <th>Nombre completo</th>
                             <th>Correo</th>
+                            <th>Acción</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($asesores as $a): ?>
-                            <tr>
-                                <td><?php echo (int)$a['id_usuario']; ?></td>
-                                <td><strong><?php echo htmlspecialchars($a['nombre'] . ' ' . $a['apellidos']); ?></strong></td>
-                                <td><?php echo htmlspecialchars($a['correo']); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
+                        <?php if (count($asesores) === 0): ?>
+                            <tr><td colspan="4" style="text-align:center; color:#64748b;">No hay asesores registrados.</td></tr>
+                        <?php else: ?>
+                            <?php foreach ($asesores as $a): ?>
+                                <tr>
+                                    <td><?php echo (int)$a['id_usuario']; ?></td>
+                                    <td><strong><?php echo htmlspecialchars($a['nombre'] . ' ' . $a['apellidos']); ?></strong></td>
+                                    <td><?php echo htmlspecialchars($a['correo']); ?></td>
+                                    <td>
+                                        <form method="POST" action="admin_materias.php?tab=asesores" onsubmit="return confirm('¿Seguro que deseas eliminar a este asesor?');" style="display:inline;">
+                                            <input type="hidden" name="accion" value="eliminar_asesor">
+                                            <input type="hidden" name="id_usuario" value="<?php echo (int)$a['id_usuario']; ?>">
+                                            <button type="submit" class="btn-eliminar-fila">Eliminar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>
 
         <?php elseif ($seccion_activa === 'materias'): ?>
+            <?php if ($materia_editar !== null): ?>
+                <div class="card-box" style="border-color: #93c5fd; background: #f8fbff;">
+                    <div class="section-title">Editar Materia: <?php echo htmlspecialchars($materia_editar['clave']); ?></div>
+                    <div class="section-sub">Modifica clave, nombre o estado de la materia seleccionada.</div>
+                    <form method="POST" action="admin_materias.php?tab=materias">
+                        <input type="hidden" name="accion" value="editar_materia">
+                        <input type="hidden" name="id_materia" value="<?php echo (int)$materia_editar['id_materia']; ?>">
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label for="clave_ed">Clave</label>
+                                <input type="text" name="clave" id="clave_ed" value="<?php echo htmlspecialchars($materia_editar['clave']); ?>" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="nombre_materia_ed">Nombre de la materia</label>
+                                <input type="text" name="nombre_materia" id="nombre_materia_ed" value="<?php echo htmlspecialchars($materia_editar['nombre']); ?>" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="activa_ed">Estado</label>
+                                <select name="activa" id="activa_ed">
+                                    <option value="1" <?php echo (int)$materia_editar['activa'] === 1 ? 'selected' : ''; ?>>Activa</option>
+                                    <option value="0" <?php echo (int)$materia_editar['activa'] === 0 ? 'selected' : ''; ?>>Inactiva</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top: 14px;">
+                            <button type="submit" class="btn-naranja">Actualizar Materia</button>
+                            <a href="admin_materias.php?tab=materias" class="btn-secundario">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            <?php endif; ?>
+
             <div class="card-box">
                 <div class="section-title">Nueva Materia</div>
                 <form method="POST" action="admin_materias.php?tab=materias">
@@ -660,16 +1152,29 @@ session_write_close();
                             <th>Clave</th>
                             <th>Materia</th>
                             <th>Estado</th>
+                            <th>Acción</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($materias as $m): ?>
-                            <tr>
-                                <td><?php echo htmlspecialchars($m['clave']); ?></td>
-                                <td><strong><?php echo htmlspecialchars($m['nombre']); ?></strong></td>
-                                <td><?php echo (int)$m['activa'] === 1 ? 'Activa' : 'Inactiva'; ?></td>
-                            </tr>
-                        <?php endforeach; ?>
+                        <?php if (count($materias) === 0): ?>
+                            <tr><td colspan="4" style="text-align:center; color:#64748b;">No hay materias registradas.</td></tr>
+                        <?php else: ?>
+                            <?php foreach ($materias as $m): ?>
+                                <tr>
+                                    <td><?php echo htmlspecialchars($m['clave']); ?></td>
+                                    <td><strong><?php echo htmlspecialchars($m['nombre']); ?></strong></td>
+                                    <td><?php echo (int)$m['activa'] === 1 ? 'Activa' : 'Inactiva'; ?></td>
+                                    <td>
+                                        <a href="admin_materias.php?tab=materias&editar_materia=<?php echo (int)$m['id_materia']; ?>" class="btn-editar-fila">Editar</a>
+                                        <form method="POST" action="admin_materias.php?tab=materias" onsubmit="return confirm('¿Seguro que deseas eliminar esta materia?');" style="display:inline;">
+                                            <input type="hidden" name="accion" value="eliminar_materia">
+                                            <input type="hidden" name="id_materia" value="<?php echo (int)$m['id_materia']; ?>">
+                                            <button type="submit" class="btn-eliminar-fila">Eliminar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>

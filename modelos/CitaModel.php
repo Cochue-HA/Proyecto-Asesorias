@@ -109,6 +109,44 @@ final class CitaModel
         return $stmt->fetchAll();
     }
 
+    public function obtenerCitaPorId(int $idCita): ?array
+    {
+        $sql = 'SELECT c.id_cita,
+                       c.id_horario,
+                       c.id_alumno,
+                       c.tema,
+                       c.estado,
+                       h.id_asesor,
+                       h.fecha,
+                       h.hora_inicio,
+                       h.hora_fin,
+                       h.modalidad,
+                       h.lugar_enlace,
+                       m.clave,
+                       m.nombre AS materia,
+                       CONCAT(ua.nombre, \' \', ua.apellidos) AS asesor
+                FROM citas c
+                INNER JOIN horarios h ON h.id_horario = c.id_horario
+                INNER JOIN materias m ON m.id_materia = h.id_materia
+                INNER JOIN usuarios ua ON ua.id_usuario = h.id_asesor
+                WHERE c.id_cita = :id_cita
+                LIMIT 1';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_cita' => $idCita]);
+        $row = $stmt->fetch();
+
+        return $row !== false ? $row : null;
+    }
+
+    private function combinarFechaHora(string $fecha, string $hora): ?DateTimeImmutable
+    {
+        $horaNormalizada = strlen($hora) === 5 ? $hora . ':00' : $hora;
+        $dt = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $fecha . ' ' . $horaNormalizada);
+
+        return $dt !== false ? $dt : null;
+    }
+
     public function reservarCita(int $idAlumno, int $idHorario, string $tema): array
     {
         $temaLimpio = trim($tema);
@@ -151,6 +189,18 @@ final class CitaModel
                 return ['ok' => false, 'mensaje' => 'Ese horario no existe o no está activo.'];
             }
 
+            // RN-03: Mínimo 2 horas de anticipación respecto al inicio del horario
+            $inicioCita = $this->combinarFechaHora((string) $horario['fecha'], (string) $horario['hora_inicio']);
+            if ($inicioCita !== null) {
+                $ahora = new DateTimeImmutable('now');
+                $limiteReserva = $ahora->add(new DateInterval('PT2H'));
+                if ($inicioCita < $limiteReserva) {
+                    $this->pdo->rollBack();
+                    return ['ok' => false, 'mensaje' => 'La cita debe reservarse con al menos 2 horas de anticipación.'];
+                }
+            }
+
+            // RN-01: No rebasar cupo del horario
             $sqlCupo = 'SELECT COUNT(*) AS total
                         FROM citas
                         WHERE id_horario = :id_horario
@@ -162,6 +212,20 @@ final class CitaModel
             if ($ocupados >= (int) $horario['cupo']) {
                 $this->pdo->rollBack();
                 return ['ok' => false, 'mensaje' => 'Ya no hay cupo disponible en ese horario.'];
+            }
+
+            // RN-04: Máximo 3 citas activas (pendientes) por alumno
+            $sqlMaxCitas = 'SELECT COUNT(*) AS total
+                            FROM citas
+                            WHERE id_alumno = :id_alumno
+                              AND estado = \'pendiente\'';
+            $stmtMaxCitas = $this->pdo->prepare($sqlMaxCitas);
+            $stmtMaxCitas->execute(['id_alumno' => $idAlumno]);
+            $activasAlumno = (int) $stmtMaxCitas->fetch()['total'];
+
+            if ($activasAlumno >= 3) {
+                $this->pdo->rollBack();
+                return ['ok' => false, 'mensaje' => 'Ya alcanzaste el límite máximo de 3 citas pendientes activas.'];
             }
 
             $sqlDuplicada = 'SELECT COUNT(*) AS total
@@ -239,6 +303,7 @@ final class CitaModel
 
             return [
                 'ok' => true,
+                'id_cita' => $idCita,
                 'mensaje' => "Cita reservada (#{$idCita}):\n"
                     . "Materia: {$horario['clave']} - {$horario['materia']}\n"
                     . "Fecha: {$horario['fecha']} ({$horaInicio} - {$horaFin})\n"
@@ -297,6 +362,17 @@ final class CitaModel
                 return ['ok' => false, 'mensaje' => "La cita #{$idCita} no se puede cancelar porque está en estado '{$cita['estado']}'."];
             }
 
+            // RN-05: Solo hasta 1 hora antes del inicio
+            $inicioCita = $this->combinarFechaHora((string) $cita['fecha'], (string) $cita['hora_inicio']);
+            if ($inicioCita !== null) {
+                $ahora = new DateTimeImmutable('now');
+                $limiteCancelacion = $inicioCita->sub(new DateInterval('PT1H'));
+                if ($ahora > $limiteCancelacion) {
+                    $this->pdo->rollBack();
+                    return ['ok' => false, 'mensaje' => 'Solo puedes cancelar una cita hasta 1 hora antes de su inicio.'];
+                }
+            }
+
             $sqlUpdate = 'UPDATE citas
                           SET estado = \'cancelada\',
                               fecha_cancelacion = NOW()
@@ -344,6 +420,146 @@ final class CitaModel
             }
 
             return ['ok' => false, 'mensaje' => 'Ocurrió un error al cancelar la cita en la base de datos.'];
+        }
+    }
+
+    /**
+     * B6: Notifica al alumno cuando el asesor cancela o confirma una cita.
+     */
+    public function notificarAlumnoCambioCita(int $idCita, string $tipoEvento, ?string $motivo = null): bool
+    {
+        $sql = 'SELECT c.id_cita,
+                       c.id_alumno,
+                       h.fecha,
+                       h.hora_inicio,
+                       m.clave,
+                       m.nombre AS materia
+                FROM citas c
+                INNER JOIN horarios h ON h.id_horario = c.id_horario
+                INNER JOIN materias m ON m.id_materia = h.id_materia
+                WHERE c.id_cita = :id_cita
+                LIMIT 1';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id_cita' => $idCita]);
+        $cita = $stmt->fetch();
+
+        if ($cita === false) {
+            return false;
+        }
+
+        $horaInicio = substr((string) $cita['hora_inicio'], 0, 5);
+        $extraMotivo = ($motivo !== null && trim($motivo) !== '') ? ' Motivo: ' . trim($motivo) : '';
+
+        if ($tipoEvento === 'confirmada') {
+            $tipoDb = 'confirmacion';
+            $texto = "Tu cita #{$idCita} de {$cita['clave']} ({$cita['materia']}) para el {$cita['fecha']} a las {$horaInicio} fue confirmada.";
+        } else {
+            $tipoDb = 'cancelacion';
+            $texto = "Tu cita #{$idCita} de {$cita['clave']} ({$cita['materia']}) del {$cita['fecha']} a las {$horaInicio} fue cancelada por el asesor.{$extraMotivo}";
+        }
+
+        $sqlNotif = 'INSERT INTO notificaciones (id_usuario, id_cita, tipo, mensaje, enviada)
+                     VALUES (:id_usuario, :id_cita, :tipo, :mensaje, 0)';
+        $stmtNotif = $this->pdo->prepare($sqlNotif);
+        $stmtNotif->execute([
+            'id_usuario' => (int) $cita['id_alumno'],
+            'id_cita' => $idCita,
+            'tipo' => $tipoDb,
+            'mensaje' => mb_substr($texto, 0, 500),
+        ]);
+
+        return true;
+    }
+
+    /**
+     * RN-06: Si el asesor cancela un horario con citas, todas se cancelan y los alumnos se notifican por Telegram.
+     */
+    public function cancelarHorarioConCitas(int $idHorario, ?int $idAsesor = null): array
+    {
+        if ($idHorario <= 0) {
+            return ['ok' => false, 'mensaje' => 'ID de horario inválido.', 'canceladas' => 0];
+        }
+
+        try {
+            $this->pdo->beginTransaction();
+
+            $sqlHorario = 'SELECT h.id_horario,
+                                  h.id_asesor,
+                                  h.fecha,
+                                  h.hora_inicio,
+                                  h.estado,
+                                  m.clave,
+                                  m.nombre AS materia
+                           FROM horarios h
+                           INNER JOIN materias m ON m.id_materia = h.id_materia
+                           WHERE h.id_horario = :id_horario
+                           FOR UPDATE';
+            $stmtHorario = $this->pdo->prepare($sqlHorario);
+            $stmtHorario->execute(['id_horario' => $idHorario]);
+            $horario = $stmtHorario->fetch();
+
+            if ($horario === false) {
+                $this->pdo->rollBack();
+                return ['ok' => false, 'mensaje' => "No se encontró el horario #{$idHorario}.", 'canceladas' => 0];
+            }
+
+            if ($idAsesor !== null && (int) $horario['id_asesor'] !== $idAsesor) {
+                $this->pdo->rollBack();
+                return ['ok' => false, 'mensaje' => 'Ese horario no pertenece a tu cuenta de asesor.', 'canceladas' => 0];
+            }
+
+            $sqlUpdHorario = 'UPDATE horarios
+                              SET estado = \'cancelado\'
+                              WHERE id_horario = :id_horario';
+            $stmtUpdHorario = $this->pdo->prepare($sqlUpdHorario);
+            $stmtUpdHorario->execute(['id_horario' => $idHorario]);
+
+            $sqlCitas = 'SELECT id_cita, id_alumno
+                         FROM citas
+                         WHERE id_horario = :id_horario
+                           AND estado = \'pendiente\'
+                         FOR UPDATE';
+            $stmtCitas = $this->pdo->prepare($sqlCitas);
+            $stmtCitas->execute(['id_horario' => $idHorario]);
+            $citasAfectadas = $stmtCitas->fetchAll();
+
+            $sqlUpdCitas = 'UPDATE citas
+                            SET estado = \'cancelada\',
+                                fecha_cancelacion = NOW()
+                            WHERE id_horario = :id_horario
+                              AND estado = \'pendiente\'';
+            $stmtUpdCitas = $this->pdo->prepare($sqlUpdCitas);
+            $stmtUpdCitas->execute(['id_horario' => $idHorario]);
+            $totalCanceladas = $stmtUpdCitas->rowCount();
+
+            $horaInicio = substr((string) $horario['hora_inicio'], 0, 5);
+            $sqlNotif = 'INSERT INTO notificaciones (id_usuario, id_cita, tipo, mensaje, enviada)
+                         VALUES (:id_usuario, :id_cita, \'cancelacion\', :mensaje, 0)';
+            $stmtNotif = $this->pdo->prepare($sqlNotif);
+
+            foreach ($citasAfectadas as $cita) {
+                $idCitaAf = (int) $cita['id_cita'];
+                $msg = "Tu cita #{$idCitaAf} de {$horario['clave']} ({$horario['materia']}) el {$horario['fecha']} a las {$horaInicio} fue cancelada porque el asesor canceló el horario.";
+                $stmtNotif->execute([
+                    'id_usuario' => (int) $cita['id_alumno'],
+                    'id_cita' => $idCitaAf,
+                    'mensaje' => mb_substr($msg, 0, 500),
+                ]);
+            }
+
+            $this->pdo->commit();
+
+            return [
+                'ok' => true,
+                'canceladas' => $totalCanceladas,
+                'mensaje' => "Horario #{$idHorario} cancelado. Citas canceladas y notificadas: {$totalCanceladas}.",
+            ];
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            return ['ok' => false, 'mensaje' => 'Error al cancelar el horario y sus citas.', 'canceladas' => 0];
         }
     }
 

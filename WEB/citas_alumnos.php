@@ -141,6 +141,7 @@ function formatearFechaCitas($fecha) {
             <a href="citas_alumnos.php" class="nav-link activo">
                 Mis Citas <span class="badge-citas" id="badge-citas"><?php echo $total_activas; ?>/3 activas</span>
             </a>
+            <a href="vincular_telegram.php" class="nav-link">Vincular Telegram</a>
         </div>
 
         <div class="nav-derecha">
